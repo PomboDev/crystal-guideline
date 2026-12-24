@@ -71,8 +71,9 @@ mkdir -p "$WORK_DIR" "$SCRIPT_DIR/dist"
 # STEP 1: DECOMPILE
 # ═══════════════════════════════════════════════════════════════
 info "Step 1/7 — Decompiling APK with apktool…"
-apktool d "$APK_IN" -o "$DECOMPILED" --no-res 2>/dev/null \
-    || apktool d "$APK_IN" -o "$DECOMPILED" \
+# --no-res leaves AndroidManifest.xml as binary AXML; the manifest patch
+# steps below need the decoded text form, so always do a full decode.
+apktool d "$APK_IN" -o "$DECOMPILED" \
     || die "apktool failed to decompile"
 ok "Decompiled to $DECOMPILED"
 
