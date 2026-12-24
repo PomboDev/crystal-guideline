@@ -11,6 +11,15 @@
 .field private view:Lcom/crystal/GuidelineView;
 .field private wm:Landroid/view/WindowManager;
 
+# ── constructor (Android instantiates services via Class.newInstance) ──
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Landroid/app/Service;-><init>()V
+
+    return-void
+.end method
+
 # ── onCreate ─────────────────────────────────────────────────
 .method public onCreate()V
     .locals 4
