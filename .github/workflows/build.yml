@@ -113,8 +113,9 @@ jobs:
         run: |
           wget -q "${{ github.event.inputs.apk_url }}" -O base.apk
           ls -lh base.apk
-          file base.apk | grep -q "Zip archive" \
-            || (echo "Download failed or not a valid APK" && exit 1)
+          file base.apk
+          # `file` no longer says "Zip archive" for an APK on current runners.
+          python3 -c "import zipfile; z=zipfile.ZipFile('base.apk'); assert 'AndroidManifest.xml' in z.namelist(); print('APK OK:', len(z.namelist()), 'entries')"
 
       - name: Download compiled .so
         uses: actions/download-artifact@v4
