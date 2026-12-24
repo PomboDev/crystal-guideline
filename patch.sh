@@ -85,7 +85,7 @@ MANIFEST="$DECOMPILED/AndroidManifest.xml"
 [[ ! -f "$MANIFEST" ]] && die "AndroidManifest.xml not found after decompile"
 
 # Parse android:name on <application> tag
-APP_CLASS=$(python3 - <<'PYEOF'
+APP_CLASS=$(python3 - "$MANIFEST" <<'PYEOF'
 import re, sys
 
 with open(sys.argv[1]) as f:
@@ -104,7 +104,7 @@ if m:
 else:
     print("NOT_FOUND")
 PYEOF
-"$MANIFEST")
+)
 
 if [[ "$APP_CLASS" == "NOT_FOUND" || -z "$APP_CLASS" ]]; then
     warn "No custom Application class found — will inject into launcher Activity"
@@ -139,7 +139,7 @@ if [[ "$INJECT_TARGET" == "APPLICATION" ]]; then
     ok "Target smali: $TARGET_SMALI"
 else
     # Find launcher activity from manifest
-    LAUNCHER_ACT=$(python3 - <<'PYEOF'
+    LAUNCHER_ACT=$(python3 - "$MANIFEST" <<'PYEOF'
 import re, sys
 
 with open(sys.argv[1]) as f:
@@ -164,7 +164,7 @@ if m:
 else:
     print("NOT_FOUND")
 PYEOF
-"$MANIFEST")
+)
 
     [[ "$LAUNCHER_ACT" == "NOT_FOUND" ]] && die "Cannot find launcher Activity in manifest"
     SMALI_REL=$(to_smali_path "$LAUNCHER_ACT")
