@@ -114,7 +114,8 @@
     :skip
     iget-object v0, p0, Lcom/crystal/GuidelineService;->handler:Landroid/os/Handler;
     if-eqz v0, :done
-    invoke-virtual {v0}, Landroid/os/Handler;->removeCallbacksAndMessages(Ljava/lang/Object;)V
+    const/4 v1, 0x0
+    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacksAndMessages(Ljava/lang/Object;)V
 
     :done
     invoke-super {p0}, Landroid/app/Service;->onDestroy()V
