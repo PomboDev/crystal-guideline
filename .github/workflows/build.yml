@@ -32,12 +32,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Android NDK via sdkmanager (fastest path on ubuntu-latest)
+      # android-actions/setup-android@v3 still runs `sdkmanager tools`, which
+      # cmdline-tools 16 no longer ships (failed 2026-12-24). The runner image
+      # already has the SDK + sdkmanager, so drive it directly.
       - name: Set up Android SDK + NDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install NDK ${{ env.NDK_VERSION }}
-        run: sdkmanager "ndk;${{ env.NDK_VERSION }}"
+        run: |
+          set -euxo pipefail
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find /usr/local/lib/android /opt/android-sdk ~/android-sdk \
+              -path '*/cmdline-tools/*/bin/sdkmanager' 2>/dev/null | sort | tail -1)"
+          fi
+          echo "sdkmanager => $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --install "ndk;${{ env.NDK_VERSION }}"
+          ls -d "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"/ndk/*
 
       - name: Install Ninja
         run: sudo apt-get install -y ninja-build
@@ -120,7 +130,7 @@ jobs:
         with:
           name: crystal_guideline_patched
           path: dist/crystal_patched_signed.apk
-          retention-days: 14
+          retention-days: 30
 
   # ─── Job 3: Release (on version tag) ─────────────────────────
   release:
