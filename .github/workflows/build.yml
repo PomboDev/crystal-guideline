@@ -41,8 +41,10 @@ jobs:
           echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
           SDKMANAGER="$(command -v sdkmanager || true)"
           if [ -z "$SDKMANAGER" ]; then
+            # pipefail + find's permission-denied exit would otherwise kill the
+            # step via set -e right after this assignment.
             SDKMANAGER="$(find /usr/local/lib/android /opt/android-sdk ~/android-sdk \
-              -path '*/cmdline-tools/*/bin/sdkmanager' 2>/dev/null | sort | tail -1)"
+              -path '*/cmdline-tools/*/bin/sdkmanager' 2>/dev/null | sort | tail -1)" || true
           fi
           echo "sdkmanager => $SDKMANAGER"
           yes | "$SDKMANAGER" --licenses > /dev/null || true
