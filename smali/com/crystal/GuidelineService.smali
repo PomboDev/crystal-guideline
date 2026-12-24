@@ -76,15 +76,23 @@
 
     # WindowManager.LayoutParams
     new-instance v1, Landroid/view/WindowManager$LayoutParams;
+    invoke-direct {v1}, Landroid/view/WindowManager$LayoutParams;-><init>()V
+
+    # Set fields directly: the 5-int constructor order is (w,h,xpos,ypos,format),
+    # not (type,w,h,flags,format).
+    const/4 v2, -1
+    iput v2, v1, Landroid/view/WindowManager$LayoutParams;->width:I
+    iput v2, v1, Landroid/view/WindowManager$LayoutParams;->height:I
 
     const/16 v2, 0x7F6     # TYPE_APPLICATION_OVERLAY = 2038 = 0x7F6
-    const/4  v3, -1        # MATCH_PARENT width
-    const/4  v4, -1        # MATCH_PARENT height
-    # FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL | FLAG_LAYOUT_IN_SCREEN
-    const/16 v5, 0x228
-    const/16 v6, -3        # PixelFormat.TRANSLUCENT
+    iput v2, v1, Landroid/view/WindowManager$LayoutParams;->type:I
 
-    invoke-direct/range {v1 .. v6}, Landroid/view/WindowManager$LayoutParams;-><init>(IIIII)V
+    # FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL | FLAG_LAYOUT_IN_SCREEN
+    const/16 v2, 0x128
+    iput v2, v1, Landroid/view/WindowManager$LayoutParams;->flags:I
+
+    const/16 v2, -3        # PixelFormat.TRANSLUCENT
+    iput v2, v1, Landroid/view/WindowManager$LayoutParams;->format:I
 
     # addView
     iget-object v2, p0, Lcom/crystal/GuidelineService;->wm:Landroid/view/WindowManager;
